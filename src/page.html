@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voron Trident Studio</title>
+<meta name="description" content="Voron Trident'in ölçüsünü, kabinini, kafasını ve renklerini basmadan önce tarayıcıda gör.">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100dvh;display:grid;grid-template:minmax(0,1fr)/1fr 320px;font:14px/1.4 "Segoe UI",system-ui,sans-serif;color:#1d2023;background:#c9ccd0}
+#stage{position:relative;min-width:0;min-height:0;overflow:hidden}
+#view{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+#view:active{cursor:grabbing}
+.scoping #view{cursor:crosshair}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+#views{position:absolute;left:16px;bottom:16px;display:flex;gap:6px}
+#banner{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:calc(100% - 32px);padding:8px 8px 8px 14px;border-radius:8px;background:#1d2023;color:#fff}
+#banner .btn{flex:none;color:#1d2023}
+#banner i{flex:none;width:14px;height:14px;border-radius:50%;border:1px solid #fff9}
+aside{position:relative;background:#f6f7f8;border-left:1px solid #b4b8bd;overflow:auto;display:flex;flex-direction:column}
+header{padding:18px 20px 0}
+h1{font-size:18px;margin:0 0 14px}
+[role=tablist]{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #c3c7cb}
+[role=tab]{font:inherit;font-weight:600;padding:8px;border:0;border-bottom:3px solid transparent;background:none;color:#555b61;cursor:pointer}
+[role=tab][aria-selected=true]{color:#1d2023;border-color:#c4161c}
+[role=tabpanel]{padding:20px}
+fieldset{border:0;padding:0;margin:0 0 24px;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:8px}
+output{font-weight:400;color:#555b61;margin-left:6px}
+small,.note{display:block;color:#555b61;font-size:13px}
+.note{margin:8px 0 0}
+.warn{color:#8a3b00}
+.sw{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:10px}
+.sw button{aspect-ratio:1;border:1px solid #0003;border-radius:50%;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{outline:2px solid #1d2023;outline-offset:2px}
+label{display:flex;align-items:center;gap:8px;padding:4px 0;cursor:pointer}
+input[type=color]{width:44px;height:28px;padding:2px;border:1px solid #9aa0a6;border-radius:5px;background:#fff;cursor:pointer}
+input[type=radio],input[type=checkbox]{accent-color:#1d2023;margin:0}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid #9aa0a6;border-radius:6px;overflow:hidden;background:#fff}
+.seg label{justify-content:center;padding:7px 4px;border-left:1px solid #c3c7cb;text-align:center}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(:checked){background:#1d2023;color:#fff}
+.seg label:has(:focus-visible){outline:2px solid #1659c7;outline-offset:-2px}
+#size{width:100%;border-collapse:collapse}
+#size th{font-weight:400;text-align:left;padding:3px 8px 3px 0}
+#size thead th{color:#555b61;font-size:13px}
+#size td{padding:3px 0 3px 8px}
+#size input{width:100%;font:inherit;padding:6px 8px;border:1px solid #9aa0a6;border-radius:6px;background:#fff}
+.btn{font:inherit;padding:7px 10px;border:1px solid #9aa0a6;border-radius:6px;background:#fff;color:inherit;cursor:pointer}
+.btn:hover{background:#e9ebed}
+.btn:disabled{opacity:.5;cursor:default}
+.wide{display:block;width:100%;margin-top:8px}
+#part{background:#fff;border:1px solid #00a2ff;border-radius:8px;padding:12px}
+#part legend{float:left;width:100%;margin-bottom:2px}
+#pname{clear:both;margin-bottom:10px;overflow-wrap:anywhere}
+#part .seg{margin-bottom:12px}
+#hint{margin:0 0 20px;color:#555b61}
+:focus-visible{outline:2px solid #1659c7;outline-offset:2px}
+@media(max-width:720px){body{grid-template-columns:1fr;grid-template-rows:50dvh minmax(0,1fr)}aside{border-left:0;border-top:1px solid #b4b8bd}}
+</style>
+</head>
+<body>
+<div id="stage"><canvas id="view"></canvas>
+<div id="views"><button class="btn" data-view="genel">Genel</button><button class="btn" data-view="on">Ön</button><button class="btn" data-view="kafa">Kafa</button><button class="btn" data-view="arka">Arka</button></div>
+<div id="banner" role="status" hidden><i></i><span></span><button class="btn">Bitti</button></div>
+<div id="load">Model açılıyor…</div></div>
+<aside>
+<header><h1>Voron Trident Studio</h1>
+<div role="tablist"><button role="tab" id="tab-build" aria-controls="build" aria-selected="true">Yapı</button><button role="tab" id="tab-paint" aria-controls="paint" aria-selected="false">Renk</button></div></header>
+<div role="tabpanel" id="build" aria-labelledby="tab-build">
+<fieldset><legend>Ölçü (mm)</legend>
+<table id="size"><thead><tr><th></th><th>Baskı alanı</th><th>Gövde dışı</th></tr></thead><tbody>
+<tr><th>X genişlik</th><td><input type="number" step="10" id="bw" aria-label="X baskı alanı"></td><td><input type="number" step="10" id="fw" aria-label="X gövde dışı"></td></tr>
+<tr><th>Y derinlik</th><td><input type="number" step="10" id="bd" aria-label="Y baskı alanı"></td><td><input type="number" step="10" id="fd" aria-label="Y gövde dışı"></td></tr>
+<tr><th>Z yükseklik</th><td><input type="number" step="10" id="bh" aria-label="Z baskı alanı"></td><td><input type="number" step="10" id="fh" aria-label="Z gövde dışı"></td></tr>
+</tbody></table>
+<p class="note" id="bed"></p><p class="note warn" id="narrow" hidden>Bu genişlikte alttaki güç kaynağı ile diğer elektronik birbirine giriyor. Yerleşimi ayrıca uyarlaman gerekir.</p>
+<button class="btn wide" id="std">Standart ölçüye dön (250 × 250 × 250)</button></fieldset>
+<fieldset><legend>Taban profili</legend><div class="seg"><label><input type="radio" name="base" value="2020">20 × 20</label><label><input type="radio" name="base" value="2040">40 × 20</label></div>
+<p class="note">40 × 20 yalnızca en alttaki dört profili değiştirir. Baskı yüksekliği aynı kalır, gövde 20 mm uzar.</p></fieldset>
+<fieldset><legend>Kabin</legend><label><input type="checkbox" id="closed"> Kapalı kabin</label>
+<p class="note">Ön kapılar, yanlar ve üst şeffaf, arka panel siyahtır.</p></fieldset>
+<fieldset><legend>Kafa</legend>
+<label><input type="radio" name="head" value="sb"> Stealthburner</label>
+<label><input type="radio" name="head" value="ab"> Afterburner</label></fieldset>
+<fieldset><legend>Ekran</legend><div class="seg"><label><input type="radio" name="lcd" value="left">Sol</label><label><input type="radio" name="lcd" value="center">Orta</label><label><input type="radio" name="lcd" value="right">Sağ</label></div></fieldset>
+<fieldset><legend>Alt etek</legend><label><input type="checkbox" id="skirt"> Izgaralı eteği göster</label>
+<p class="note">Ayaklar da eteğe bağlıdır, etek gizlenince görünmez.</p></fieldset>
+</div>
+<div role="tabpanel" id="paint" aria-labelledby="tab-paint" hidden>
+<p id="hint">Bir parçayı değiştirmek için modelde üzerine tıkla.</p>
+<fieldset id="part" hidden><legend>Seçili parça<output></output></legend><div id="pname"></div>
+<div class="seg"><label><input type="radio" name="role" value="primary">Ana</label><label><input type="radio" name="role" value="accent">Vurgu</label><label><input type="radio" name="role" value="black">Siyah</label></div>
+<div class="sw"></div><label><input type="color"> Yalnızca bu parçaya özel renk</label><button class="btn wide" id="reset">Özel rengi kaldır</button></fieldset>
+<fieldset id="primary"><legend>Ana renk<output></output></legend><div class="sw"></div><label><input type="color"> Özel renk</label><button class="btn wide" data-scope="primary"></button></fieldset>
+<fieldset id="accent"><legend>Vurgu rengi<output></output></legend><div class="sw"></div><label><input type="color"> Özel renk</label><button class="btn wide" data-scope="accent"></button></fieldset>
+<button class="btn wide" id="swap">İki rengi yer değiştir</button>
+<button class="btn wide" id="resetscope">Kapsamı ilk haline döndür</button>
+<button class="btn wide" id="resetall">Özel renkleri kaldır</button>
+</div>
+</aside>
+<script type="application/json" id="hdr">__HDR__</script>
+<script type="text/plain" id="bin">__BIN__</script>
+<script type="module">__JS__</script>
+</body>
+</html>
