@@ -56,6 +56,8 @@ input[type=radio],input[type=checkbox]{accent-color:#1d2023;margin:0}
 #part legend{float:left;width:100%;margin-bottom:2px}
 #pname{clear:both;margin-bottom:10px;overflow-wrap:anywhere}
 #part .seg{margin-bottom:12px}
+#swap{margin-bottom:24px}
+#slot label{margin-bottom:10px}
 #hint{margin:0 0 20px;color:#555b61}
 :focus-visible{outline:2px solid #1659c7;outline-offset:2px}
 @media(max-width:720px){body{grid-template-columns:1fr;grid-template-rows:50dvh minmax(0,1fr)}aside{border-left:0;border-top:1px solid #b4b8bd}}
@@ -97,6 +99,8 @@ input[type=radio],input[type=checkbox]{accent-color:#1d2023;margin:0}
 <fieldset id="primary"><legend>Ana renk<output></output></legend><div class="sw"></div><label><input type="color"> Özel renk</label><button class="btn wide" data-scope="primary"></button></fieldset>
 <fieldset id="accent"><legend>Vurgu rengi<output></output></legend><div class="sw"></div><label><input type="color"> Özel renk</label><button class="btn wide" data-scope="accent"></button></fieldset>
 <button class="btn wide" id="swap">İki rengi yer değiştir</button>
+<fieldset><legend>Profil rengi</legend><div class="seg"><label><input type="radio" name="profile" value="silver">Gümüş</label><label><input type="radio" name="profile" value="black">Siyah</label></div></fieldset>
+<fieldset id="slot"><legend>Kanal şeritleri<output></output></legend><label><input type="checkbox" id="slots"> Profil kanallarını renkli şeritle kapat</label><div class="sw"></div><label><input type="color"> Özel renk</label></fieldset>
 <button class="btn wide" id="resetscope">Kapsamı ilk haline döndür</button>
 <button class="btn wide" id="resetall">Özel renkleri kaldır</button>
 </div>

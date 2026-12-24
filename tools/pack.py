@@ -181,7 +181,7 @@ def material(src, p, c):
     if src == "tri":
         if "Transparent Panels" in p and r == (246, 246, 243): return "glass"
         if "[a]" in p.split("/")[-1] or re.search(r"Exhaust Grill|Case Hinge|Knob", p): return "accent"
-        if "HFSB" in p: return "alu"
+        if "HFSB" in p: return "profile"
         if r in ((15, 102, 15), (68, 150, 72)): return "black" if "MGN" in p else "pcb"
         if "Raspberry Pi" in p: return "pcb"
         if "_Belt" in p: return "black"
@@ -310,6 +310,19 @@ for p in skirt["parts"]:
     q = {k: float(share[i]) for k, i in (("x", 0), ("z", 2)) if share[i]}
     g = {"Etek logosu ön, sol": "logol", "Etek logosu ön, sağ": "logor"}.get(p["name"], "skirt")  # the display can take their place
     out[(g, p["role"])].append((p["v"], seq(p["v"]), p["name"], {**q, "b": 1}, p["role"]))
+
+# strips that close the 6 mm slots, one on each side of every 20 x 20 profile, just below its surface
+for g, to in (("base", "slot"), ("b40", "slot40")):
+    for v, _, _, q, _ in out[(g, "profile")]:
+        lo, hi = v.min(0), v.max(0); c, s = (lo + hi) / 2, hi - lo; a = int(s.argmax())
+        if s[a] < 30 or max(abs(np.delete(s, a) - 20)) > 0.6: continue  # corner cubes, seam covers
+        for i in range(3):
+            if i == a: continue
+            for d in (-1, 1):
+                b = np.full(3, 2.9); b[a] = s[a] / 2 - 0.5; b[i] = 0.9
+                m = c.copy(); m[i] += d * 8.9
+                t = box(m - b, m + b)[0]
+                out[(to, "slot")].append((t, np.arange(len(t)).reshape(-1, 3), "", q, "slot"))
 
 P = {k: np.vstack([x[0] for x in L]) for k, L in out.items()}
 segs = [s for p in skirt["panels"] for s in p["seg"]]
